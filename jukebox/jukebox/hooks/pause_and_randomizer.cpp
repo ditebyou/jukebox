@@ -207,7 +207,7 @@ protected:
         for (const auto& uid : m_songUIDs) {
             if (isSongEnabledForRandomizer(m_songID, uid)) { selected++; }
         }
-        m_countLabel->setString(fmt::format("Selected: {} / {}", selected, m_songUIDs.size()));
+        m_countLabel->setString(fmt::format("Selected: {} / {}", selected, m_songUIDs.size()).c_str());
     }
 
     void onToggleSong(CCObject* sender) {
