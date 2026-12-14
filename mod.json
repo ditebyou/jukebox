@@ -86,6 +86,30 @@
       "description": "Fixes levels with multiple songs (and sfx) showing 0.0B size.",
       "default": true
     },
+    "randomizer-title": {
+      "name": "Randomizer",
+      "type": "title"
+    },
+    "randomize-songs": {
+      "name": "Randomize songs",
+      "type": "bool",
+      "description": "Randomly switch between downloaded songs for the current level every N attempts.",
+      "default": true
+    },
+    "randomize-attempts": {
+      "name": "Randomize every N attempts",
+      "type": "int",
+      "description": "Switch to a random downloaded song every N attempts (1 to 1000).",
+      "default": 1,
+      "min": 1,
+      "max": 1000
+    },
+    "randomize-no-repeat": {
+      "name": "Avoid repeating same song",
+      "type": "bool",
+      "description": "Avoid picking the same song twice in a row when multiple songs are available.",
+      "default": true
+    },
     "experimental-title": {
       "name": "Experimental",
       "type": "title",
