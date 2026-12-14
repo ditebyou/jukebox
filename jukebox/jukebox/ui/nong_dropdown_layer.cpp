@@ -6,6 +6,7 @@
 #include <vector>
 
 #include <Geode/binding/CCMenuItemSpriteExtra.hpp>
+#include <Geode/binding/ButtonSprite.hpp>
 #include <Geode/binding/CustomSongWidget.hpp>
 #include <Geode/binding/FLAlertLayer.hpp>
 #include <Geode/cocos/cocoa/CCGeometry.h>
@@ -108,9 +109,8 @@ bool NongDropdownLayer::init(
 
     m_bottomLeftMenu = CCMenu::create();
     m_bottomLeftMenu->setID("bottom-left-menu");
-    CCSprite* randSpr = CCSprite::createWithSpriteFrameName("GJ_updateBtn_001.png");
-    if (!randSpr) { randSpr = CCSprite::createWithSpriteFrameName("GJ_musicOnBtn_001.png"); }
-    randSpr->setScale(0.7f);
+    auto* randSpr = ButtonSprite::create("RND", "goldFont.fnt", "GJ_button_01.png", 0.6f);
+    randSpr->setScale(0.75f);
     m_randomizerBtn =
         CCMenuItemSpriteExtra::create(randSpr, this, menu_selector(NongDropdownLayer::openRandomizerPopup));
     m_randomizerBtn->setID("randomizer-button");
