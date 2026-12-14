@@ -56,6 +56,45 @@ void setSongEnabledForRandomizer(int songID, const std::string& uniqueID, bool e
     Mod::get()->setSavedValue(key, excluded);
 }
 
+CCMenu* findTopRightMenuRecursive(CCNode* node, const CCSize& winSize) {
+    if (!node || !node->isVisible()) { return nullptr; }
+
+    if (auto* menu = typeinfo_cast<CCMenu*>(node)) {
+        if (auto* children = menu->getChildren()) {
+            for (unsigned int i = 0; i < children->count(); ++i) {
+                auto* item = typeinfo_cast<CCMenuItem*>(children->objectAtIndex(i));
+                if (!item || !item->isVisible()) { continue; }
+                const CCPoint worldPos = menu->convertToWorldSpace(item->getPosition());
+                if (worldPos.x > winSize.width - 75.f && worldPos.y > winSize.height - 95.f) {
+                    return menu;
+                }
+            }
+        }
+    }
+
+    if (auto* children = node->getChildren()) {
+        for (unsigned int i = 0; i < children->count(); ++i) {
+            auto* child = static_cast<CCNode*>(children->objectAtIndex(i));
+            if (auto* found = findTopRightMenuRecursive(child, winSize)) {
+                return found;
+            }
+        }
+    }
+
+    return nullptr;
+}
+
+CCNode* findRightPauseMenu(PauseLayer* pauseLayer) {
+    if (!pauseLayer) { return nullptr; }
+    if (auto* rightMenu = pauseLayer->getChildByIDRecursive("right-button-menu")) {
+        return rightMenu;
+    }
+    if (auto* optBtn = pauseLayer->getChildByIDRecursive("options-button")) {
+        if (optBtn->getParent()) { return optBtn->getParent(); }
+    }
+    return findTopRightMenuRecursive(pauseLayer, CCDirector::get()->getWinSize());
+}
+
 std::vector<int> collectLevelSongIDs(GJGameLevel* level, int& outMainID) {
     std::vector<int> ids;
     outMainID = 0;
@@ -272,7 +311,7 @@ protected:
             auto* scroll = ScrollLayer::create({listWidth, listHeight});
             scroll->ignoreAnchorPointForPosition(false);
             scroll->setAnchorPoint({0.5f, 0.5f});
-            scroll->setPosition(listCenter);;
+            scroll->setPosition(listCenter);
 
             const float rowHeight = 36.f;
             const float contentHeight = std::max(listHeight, static_cast<float>(songs.size()) * rowHeight + 4.f);
@@ -394,6 +433,10 @@ class $modify(JBPauseLayer, PauseLayer) {
         int initialStartOffset = 0;
     };
 
+    static void onModify(auto& self) {
+        (void)self.setHookPriority("PauseLayer::customSetup", -100);
+    }
+
     void addJukeboxButton() {
         if (m_fields->buttonAdded) { return; }
         m_fields->buttonAdded = true;
@@ -402,22 +445,47 @@ class $modify(JBPauseLayer, PauseLayer) {
         if (!spr) { spr = CCSprite::createWithSpriteFrameName("GJ_musicOnBtn_001.png"); }
         if (spr) {
             const float maxDim = std::max(spr->getContentSize().width, spr->getContentSize().height);
-            if (maxDim > 0.f) { spr->setScale(32.f / maxDim); }
+            if (maxDim > 0.f) { spr->setScale(26.f / maxDim); }
         }
 
         auto* btn = CCMenuItemSpriteExtra::create(spr, this, menu_selector(JBPauseLayer::onOpenJukebox));
         btn->setID("jukebox-pause-button"_spr);
 
-        if (auto* rightMenu = this->getChildByID("right-button-menu")) {
-            rightMenu->addChild(btn);
-            rightMenu->updateLayout();
+        if (auto* targetMenu = findRightPauseMenu(this)) {
+            targetMenu->addChild(btn);
+            if (targetMenu->getLayout()) {
+                targetMenu->updateLayout();
+            } else {
+                float x = 0.f;
+                float minY = 0.f;
+                bool hasOther = false;
+                if (auto* children = targetMenu->getChildren()) {
+                    for (unsigned int i = 0; i < children->count(); ++i) {
+                        auto* child = static_cast<CCNode*>(children->objectAtIndex(i));
+                        if (!child || child == btn) { continue; }
+                        if (!hasOther || child->getPositionY() < minY) {
+                            minY = child->getPositionY();
+                            x = child->getPositionX();
+                            hasOther = true;
+                        }
+                    }
+                }
+                if (hasOther) {
+                    btn->setPosition({x, minY - 34.f});
+                }
+            }
         } else {
             const auto winSize = CCDirector::get()->getWinSize();
             auto* menu = CCMenu::create();
             menu->setID("jukebox-pause-menu"_spr);
-            menu->setPosition({winSize.width - 36.f, winSize.height - 115.f});
+            menu->setPosition({winSize.width - 36.f, winSize.height - 105.f});
             menu->addChild(btn);
-            this->addChild(menu, 10);
+
+            CCNode* parentNode = this;
+            if (auto* centerMenu = this->getChildByIDRecursive("center-button-menu")) {
+                if (centerMenu->getParent()) { parentNode = centerMenu->getParent(); }
+            }
+            parentNode->addChild(menu, 10);
         }
     }
 
@@ -435,7 +503,7 @@ class $modify(JBPauseLayer, PauseLayer) {
             }
         }
 
-        if (this->getChildByID("right-button-menu")) {
+        if (findRightPauseMenu(this)) {
             this->addJukeboxButton();
         } else {
             geode::queueInMainThread([self = Ref(this)] {
