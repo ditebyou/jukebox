@@ -1,3 +1,4 @@
+#include <optional>
 #include <string>
 
 #include <Geode/binding/FMODAudioEngine.hpp>
@@ -6,6 +7,10 @@
 #include "jukebox/managers/nong_manager.hpp"
 
 using namespace jukebox;
+
+namespace jukebox {
+std::optional<int>& getPendingMusicStartMs();
+}
 
 class $modify(FMODAudioEngine) {
     void queueStartMusic(
@@ -24,6 +29,11 @@ class $modify(FMODAudioEngine) {
         bool p12,
         bool p13
     ) {
+        if (auto& pending = jukebox::getPendingMusicStartMs(); pending.has_value()) {
+            ms = pending.value();
+            pending = std::nullopt;
+        }
+
         if (NongManager::get().m_currentlyPreparingNong) {
             int additionalOffset =
                 NongManager::get().m_currentlyPreparingNong.value()->active()->metadata()->startOffset;
