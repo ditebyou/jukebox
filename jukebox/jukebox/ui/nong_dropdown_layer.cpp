@@ -39,6 +39,8 @@ using namespace geode::prelude;
 
 namespace jukebox {
 
+void openRandomizerPopup(int songID, int zOrder);
+
 bool NongDropdownLayer::init(
     float width,
     float height,
@@ -103,6 +105,29 @@ bool NongDropdownLayer::init(
     m_bottomRightMenu->setLayout(layout);
     m_bottomRightMenu->setZOrder(2);
     m_mainLayer->addChildAtPosition(m_bottomRightMenu, Anchor::BottomRight, CCPoint {-5.0f, 5.0f});
+
+    m_bottomLeftMenu = CCMenu::create();
+    m_bottomLeftMenu->setID("bottom-left-menu");
+    CCSprite* randSpr = CCSprite::createWithSpriteFrameName("GJ_updateBtn_001.png");
+    if (!randSpr) { randSpr = CCSprite::createWithSpriteFrameName("GJ_musicOnBtn_001.png"); }
+    randSpr->setScale(0.7f);
+    m_randomizerBtn =
+        CCMenuItemSpriteExtra::create(randSpr, this, menu_selector(NongDropdownLayer::openRandomizerPopup));
+    m_randomizerBtn->setID("randomizer-button");
+    m_randomizerBtn->setVisible(!isMultiple);
+    m_bottomLeftMenu->addChild(m_randomizerBtn);
+    SimpleAxisLayout* leftLayout = SimpleColumnLayout::create()
+                                       ->setMainAxisAlignment(MainAxisAlignment::Start)
+                                       ->setMainAxisDirection(AxisDirection::BottomToTop)
+                                       ->setMainAxisScaling(AxisScaling::ScaleDown)
+                                       ->setCrossAxisScaling(AxisScaling::ScaleDown)
+                                       ->setGap(5.0f);
+    leftLayout->ignoreInvisibleChildren(true);
+    m_bottomLeftMenu->setContentSize({40.0f, (m_mainLayer->getContentHeight() / 2) - 5.0f});
+    m_bottomLeftMenu->setAnchorPoint({0.0f, 0.0f});
+    m_bottomLeftMenu->setLayout(leftLayout);
+    m_bottomLeftMenu->setZOrder(2);
+    m_mainLayer->addChildAtPosition(m_bottomLeftMenu, Anchor::BottomLeft, CCPoint {5.0f, 5.0f});
 
     CCMenu* settingsMenu = CCMenu::create();
     settingsMenu->setID("settings-menu");
@@ -192,6 +217,11 @@ void NongDropdownLayer::openAddPopup(CCObject* /*target*/) {
     NongAddPopup::create(m_currentSongID.value())->show();
 }
 
+void NongDropdownLayer::openRandomizerPopup(CCObject* /*target*/) {
+    if (!m_currentSongID.has_value()) { return; }
+    jukebox::openRandomizerPopup(m_currentSongID.value(), this->getZOrder() + 1);
+}
+
 void NongDropdownLayer::createList() {
     if (!m_list) {
         m_list = NongList::create(
@@ -201,11 +231,15 @@ void NongDropdownLayer::createList() {
                 if (multiple) {
                     m_addBtn->setVisible(false);
                     m_deleteBtn->setVisible(false);
+                    if (m_randomizerBtn) { m_randomizerBtn->setVisible(false); }
                     m_bottomRightMenu->updateLayout();
+                    if (m_bottomLeftMenu) { m_bottomLeftMenu->updateLayout(); }
                 } else {
                     m_addBtn->setVisible(true);
                     m_deleteBtn->setVisible(true);
+                    if (m_randomizerBtn) { m_randomizerBtn->setVisible(true); }
                     m_bottomRightMenu->updateLayout();
+                    if (m_bottomLeftMenu) { m_bottomLeftMenu->updateLayout(); }
                 }
             }
         );
