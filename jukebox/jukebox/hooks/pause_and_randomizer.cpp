@@ -270,7 +270,9 @@ protected:
             m_mainLayer->addChild(emptyLbl);
         } else {
             auto* scroll = ScrollLayer::create({listWidth, listHeight});
-            scroll->setPosition({listCenter.x - listWidth / 2.f, listCenter.y - listHeight / 2.f});
+            scroll->ignoreAnchorPointForPosition(false);
+            scroll->setAnchorPoint({0.5f, 0.5f});
+            scroll->setPosition(listCenter);;
 
             const float rowHeight = 36.f;
             const float contentHeight = std::max(listHeight, static_cast<float>(songs.size()) * rowHeight + 4.f);
