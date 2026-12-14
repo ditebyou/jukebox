@@ -48,7 +48,7 @@ std::vector<int> collectLevelSongIDs(GJGameLevel* level, int& outMainID) {
         const int adjusted = NongManager::get().adjustSongID(rawID, robtop);
         if (!NongManager::get().hasSongID(adjusted)) {
             SongInfoObject* info =
-                robtop ? nullptr : MusicDownloadManager::get()->getSongInfoObject(rawID);
+                robtop ? nullptr : MusicDownloadManager::sharedState()->getSongInfoObject(rawID);
             (void)NongManager::get().initSongID(info, rawID, robtop);
         }
         return adjusted;
