@@ -30,6 +30,8 @@ protected:
     CCMenuItemSpriteExtra* m_discordBtn = nullptr;
     CCMenuItemSpriteExtra* m_deleteBtn = nullptr;
     cocos2d::CCMenu* m_bottomRightMenu = nullptr;
+    CCMenuItemSpriteExtra* m_randomizerBtn = nullptr;
+    cocos2d::CCMenu* m_bottomLeftMenu = nullptr;
 
     geode::ListenerHandle m_songErrorListener;
     geode::ListenerHandle m_songInfoListener;
@@ -52,6 +54,7 @@ protected:
     void fetchSongFileHub(cocos2d::CCObject*);
     void onSettings(cocos2d::CCObject*);
     void openAddPopup(cocos2d::CCObject*);
+    void openRandomizerPopup(cocos2d::CCObject*);
 
 public:
     void onSelectSong(int songID);
